@@ -7,6 +7,9 @@ const modal = document.getElementById('modal');
 const modalMessage = document.getElementById('modal-message');
 const stopBtn = document.getElementById('stop-btn');
 const alarmSound = document.getElementById('alarm-sound');
+const pokemonDisplay = document.getElementById('pokemon-display');
+const pokemonSprite = document.getElementById('pokemon-sprite');
+const pokemonName = document.getElementById('pokemon-name');
 
 let alarms = JSON.parse(localStorage.getItem('alarms') || '[]');
 let audioCtx = null;
@@ -35,11 +38,30 @@ function checkAlarms(now) {
   });
 }
 
+async function fetchRandomPokemon() {
+  const id = Math.floor(Math.random() * 898) + 1;
+  try {
+    const res = await fetch(`https://pokeapi.co/api/v2/pokemon/${id}`);
+    if (!res.ok) throw new Error('fetch failed');
+    const data = await res.json();
+    pokemonSprite.src = data.sprites.front_default || '';
+    pokemonSprite.alt = data.name;
+    pokemonName.textContent = data.name.charAt(0).toUpperCase() + data.name.slice(1);
+    pokemonDisplay.classList.remove('hidden');
+  } catch {
+    pokemonDisplay.classList.add('hidden');
+  }
+}
+
 function triggerAlarm(alarm) {
   const label = alarm.label ? alarm.label : alarm.time;
   modalMessage.textContent = `アラーム: ${label}`;
+  pokemonDisplay.classList.add('hidden');
+  pokemonSprite.src = '';
+  pokemonName.textContent = '';
   modal.classList.remove('hidden');
   playBeep();
+  fetchRandomPokemon();
 }
 
 function playBeep() {
